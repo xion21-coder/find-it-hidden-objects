@@ -90,7 +90,7 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
 
 <div class="screen on" id="splash">
   <div class="logo">XiON</div><div class="play">PLAY</div>
-  <div id="buildmark">vc4 · 7/12</div>
+  <div id="buildmark">vc5 · 7/12</div>
 </div>
 
 <div class="screen" id="terms">
@@ -152,16 +152,16 @@ const $=id=>document.getElementById(id);
 const store={get:(k,d)=>{try{const v=localStorage.getItem('fi2_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('fi2_'+k,JSON.stringify(v))}catch(e){}}};
 let lang=store.get('lang',(navigator.language||'ko').startsWith('ko')?'ko':'en');
 const T={
- ko:{tag:'숲속에 숨은 토끼를 모두 찾아보세요',play:'시작하기',stages:'스테이지 선택',settings:'설정',terms:'이용약관 및 개인정보',
+ ko:{tag:'그림 속에 숨은 동물을 모두 찾아보세요',play:'시작하기',stages:'스테이지 선택',settings:'설정',terms:'이용약관 및 개인정보',
   termsBody:'이 게임은 XiON Play가 제공합니다. 게임 진행 상황은 이 기기에만 저장되며, 개인정보를 서버로 수집하지 않습니다. 광고 및 인앱결제는 추후 업데이트에서 제공될 수 있습니다. 자세한 내용은 xionplay.com/privacy 를 참고하세요. 문의: hohenco21@gmail.com',
   agree:'동의하고 시작',sound:'효과음',vib:'진동',lang:'언어 / Language',back:'돌아가기',exit:'게임을 종료할까요?',resume:'계속 플레이',tomenu:'메인으로',
-  clear:'스테이지 클리어!',clearSub:(n,t,m)=>`토끼 ${n}마리를 모두 찾았어요\n시간 ${t} · 실수 ${m}회`,next:'다음 스테이지',retry:'다시 하기',lose:'하트를 모두 잃었어요',
-  coach:'손가락으로 그림을 움직이고, 두 손가락으로 확대해서 토끼를 찾아 탭하세요',lock:'이전 스테이지를 클리어하면 열려요',stage:'스테이지',best:(n)=>`클리어한 스테이지: ${n}개`},
- en:{tag:'Find every rabbit hiding in the forest',play:'Play',stages:'Stages',settings:'Settings',terms:'Terms & Privacy',
+  clear:'스테이지 클리어!',clearSub:(n,t,m,a)=>`${a} ${n}마리를 모두 찾았어요\n시간 ${t} · 실수 ${m}회`,next:'다음 스테이지',retry:'다시 하기',lose:'하트를 모두 잃었어요',
+  coach:(a)=>`손가락으로 그림을 움직이고, 두 손가락으로 확대해서 ${a}를 찾아 탭하세요`,lock:'이전 스테이지를 클리어하면 열려요',stage:'스테이지',best:(n)=>`클리어한 스테이지: ${n}개`},
+ en:{tag:'Find every animal hiding in the picture',play:'Play',stages:'Stages',settings:'Settings',terms:'Terms & Privacy',
   termsBody:'This game is provided by XiON Play. Progress is stored only on this device; no personal data is sent to a server. Ads and in-app purchases may be added in a future update. See xionplay.com/privacy for details. Contact: hohenco21@gmail.com',
   agree:'Agree & Start',sound:'Sound FX',vib:'Vibration',lang:'언어 / Language',back:'Back',exit:'Leave the game?',resume:'Keep Playing',tomenu:'Main Menu',
-  clear:'Stage Clear!',clearSub:(n,t,m)=>`Found all ${n} rabbits\nTime ${t} · ${m} misses`,next:'Next Stage',retry:'Retry',lose:'Out of hearts!',
-  coach:'Drag to move, pinch to zoom, then tap each rabbit you find',lock:'Clear the previous stage to unlock',stage:'Stage',best:(n)=>`Stages cleared: ${n}`}
+  clear:'Stage Clear!',clearSub:(n,t,m,a)=>`Found all ${n} ${a}\nTime ${t} · ${m} misses`,next:'Next Stage',retry:'Retry',lose:'Out of hearts!',
+  coach:(a)=>`Drag to move, pinch to zoom, then tap each ${a} you find`,lock:'Clear the previous stage to unlock',stage:'Stage',best:(n)=>`Stages cleared: ${n}`}
 };
 const t=k=>T[lang][k];
 /* ---------- audio ---------- */
@@ -206,7 +206,7 @@ function tap(cx,cy){if(over)return;
   w.appendChild(m);setTimeout(()=>m.remove(),700);hud();if(lives<=0)lose()}}
 function win(){over=true;sClear();vib([40,40,80]);confetti();
  setTimeout(()=>{cleared[stage.n]=true;unlocked=Math.max(unlocked,Math.min(stage.n+1,STAGES.length));store.set('unlocked',unlocked);store.set('cleared',cleared);
- $('mt').textContent=t('clear');$('mst').textContent=t('clearSub')(stage.targets.length,fmt(Date.now()-t0),misses);
+ $('mt').textContent=t('clear');$('mst').textContent=t('clearSub')(stage.targets.length,fmt(Date.now()-t0),misses,stage.animalPl[lang]);
  $('bMsg1').textContent=stage.n<STAGES.length?t('next'):t('tomenu');$('bMsg2').textContent=t('retry');
  $('msg').style.display='flex'},650)}
 function lose(){over=true;$('mt').textContent=t('lose');$('mst').textContent='';$('bMsg1').textContent=t('retry');$('bMsg2').textContent=t('tomenu');$('msg').style.display='flex'}
@@ -231,7 +231,7 @@ $('bHint').onclick=e=>{e.stopPropagation();if(over||!stage)return;const left=sta
  m.style.left=(c[0]-rr)+'px';m.style.top=(c[1]-rr)+'px';m.style.width=m.style.height=rr*2+'px';w.appendChild(m);
  setTimeout(()=>m.remove(),2100);sTap()};
 /* ---------- coach ---------- */
-function showCoach(){const c=$('coach');if(store.get('coachSeen',false)&&stage.n>1)return;c.textContent=t('coach');c.style.display='block';
+function showCoach(){const c=$('coach');if(store.get('coachSeen',false)&&stage.n>1)return;c.textContent=t('coach')(stage.animal[lang]);c.style.display='block';
  setTimeout(()=>{c.style.display='none';store.set('coachSeen',true)},5200)}
 /* ---------- screens ---------- */
 const SCREENS=['splash','terms','start','stages','settings'];
