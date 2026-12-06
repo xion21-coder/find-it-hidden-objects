@@ -90,7 +90,7 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
 
 <div class="screen on" id="splash">
   <div class="logo">XiON</div><div class="play">PLAY</div>
-  <div id="buildmark">vc5 · 7/12</div>
+  <div id="buildmark">vc6 · 7/12</div>
 </div>
 
 <div class="screen" id="terms">
@@ -144,7 +144,7 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
 </div>
 
 <div id="fade"></div>
-<script src="stages.js?v=5"></script>
+<script src="stages.js?v=6"></script>
 <script>
 "use strict";
 /* ================= Find It v2 — one animal per stage ================= */
@@ -156,12 +156,12 @@ const T={
   termsBody:'이 게임은 XiON Play가 제공합니다. 게임 진행 상황은 이 기기에만 저장되며, 개인정보를 서버로 수집하지 않습니다. 광고 및 인앱결제는 추후 업데이트에서 제공될 수 있습니다. 자세한 내용은 xionplay.com/privacy 를 참고하세요. 문의: hohenco21@gmail.com',
   agree:'동의하고 시작',sound:'효과음',vib:'진동',lang:'언어 / Language',back:'돌아가기',exit:'게임을 종료할까요?',resume:'계속 플레이',tomenu:'메인으로',
   clear:'스테이지 클리어!',clearSub:(n,t,m,a)=>`${a} ${n}마리를 모두 찾았어요\n시간 ${t} · 실수 ${m}회`,next:'다음 스테이지',retry:'다시 하기',lose:'하트를 모두 잃었어요',
-  coach:(a)=>`손가락으로 그림을 움직이고, 두 손가락으로 확대해서 ${a}를 찾아 탭하세요`,lock:'이전 스테이지를 클리어하면 열려요',stage:'스테이지',best:(n)=>`클리어한 스테이지: ${n}개`},
+  coach:(a)=>`손가락으로 그림을 움직이고, 두 손가락으로 확대해서 ${a}를 찾아 탭하세요`,lock:'이전 스테이지를 클리어하면 열려요',stage:'스테이지',best:(n)=>`클리어한 스테이지: ${n}개`,notThis:'이 동물이 아니에요'},
  en:{tag:'Find every animal hiding in the picture',play:'Play',stages:'Stages',settings:'Settings',terms:'Terms & Privacy',
   termsBody:'This game is provided by XiON Play. Progress is stored only on this device; no personal data is sent to a server. Ads and in-app purchases may be added in a future update. See xionplay.com/privacy for details. Contact: hohenco21@gmail.com',
   agree:'Agree & Start',sound:'Sound FX',vib:'Vibration',lang:'언어 / Language',back:'Back',exit:'Leave the game?',resume:'Keep Playing',tomenu:'Main Menu',
   clear:'Stage Clear!',clearSub:(n,t,m,a)=>`Found all ${n} ${a}\nTime ${t} · ${m} misses`,next:'Next Stage',retry:'Retry',lose:'Out of hearts!',
-  coach:(a)=>`Drag to move, pinch to zoom, then tap each ${a} you find`,lock:'Clear the previous stage to unlock',stage:'Stage',best:(n)=>`Stages cleared: ${n}`}
+  coach:(a)=>`Drag to move, pinch to zoom, then tap each ${a} you find`,lock:'Clear the previous stage to unlock',stage:'Stage',best:(n)=>`Stages cleared: ${n}`,notThis:'Not this animal'}
 };
 const t=k=>T[lang][k];
 /* ---------- audio ---------- */
@@ -201,9 +201,14 @@ function tap(cx,cy){if(over)return;
   const m=document.createElement('div');m.className='mk';const c=stage.targets[b],rr=c[2]*1.15;
   m.style.left=(c[0]-rr)+'px';m.style.top=(c[1]-rr)+'px';m.style.width=m.style.height=rr*2+'px';w.appendChild(m);
   hud();if(found.length===stage.targets.length)win()}
- else{misses++;lives--;sBad();vib(80);
-  const m=document.createElement('div');m.className='x';m.textContent='✕';m.style.left=x+'px';m.style.top=y+'px';m.style.transform='scale('+(1/s)+')';
-  w.appendChild(m);setTimeout(()=>m.remove(),700);hud();if(lives<=0)lose()}}
+ else{
+  let dd=-1,dbd=1e9;(stage.decoys||[]).forEach((c,i)=>{const d=Math.hypot(c[0]-x,c[1]-y);if(d<dbd){dbd=d;dd=i}});
+  if(dd>=0&&dbd<=Math.max(stage.decoys[dd][2],30/s)){sTap();vib(20);
+   const m=document.createElement('div');m.className='x';m.textContent=t('notThis');m.style.left=x+'px';m.style.top=y+'px';m.style.transform='scale('+(1/s)+')';m.style.whiteSpace='nowrap';
+   w.appendChild(m);setTimeout(()=>m.remove(),900)}
+  else{misses++;lives--;sBad();vib(80);
+   const m=document.createElement('div');m.className='x';m.textContent='✕';m.style.left=x+'px';m.style.top=y+'px';m.style.transform='scale('+(1/s)+')';
+   w.appendChild(m);setTimeout(()=>m.remove(),700);hud();if(lives<=0)lose()}}}
 function win(){over=true;sClear();vib([40,40,80]);confetti();
  setTimeout(()=>{cleared[stage.n]=true;unlocked=Math.max(unlocked,Math.min(stage.n+1,STAGES.length));store.set('unlocked',unlocked);store.set('cleared',cleared);
  $('mt').textContent=t('clear');$('mst').textContent=t('clearSub')(stage.targets.length,fmt(Date.now()-t0),misses,stage.animalPl[lang]);
