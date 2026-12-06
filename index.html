@@ -90,7 +90,7 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
 
 <div class="screen on" id="splash">
   <div class="logo">XiON</div><div class="play">PLAY</div>
-  <div id="buildmark">vc2 · 7/12</div>
+  <div id="buildmark">vc3 · 7/12</div>
 </div>
 
 <div class="screen" id="terms">
@@ -175,6 +175,7 @@ sClear=()=>{[523,659,784,1046].forEach((f,i)=>beep(f,.22,'triangle',.16,i*.12))}
 const vib=(ms)=>{if(vibOn()&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 /* ---------- state ---------- */
 let stage=null,found,lives,over,s=1,tx=0,ty=0,t0,misses,unlocked=store.get('unlocked',1),cleared=store.get('cleared',{});
+unlocked=Math.min(Math.max(unlocked,Math.max(0,...Object.keys(cleared).map(Number))+1),STAGES.length);store.set('unlocked',unlocked);
 const v=$('view'),w=$('world');
 /* ---------- engine ---------- */
 function minS(){return Math.max(v.clientHeight/stage.h,v.clientWidth/stage.w)}
