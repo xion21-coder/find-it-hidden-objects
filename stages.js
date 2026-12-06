@@ -6,8 +6,8 @@ const STAGES = [
     name: { ko: '숲속 연못', en: 'Forest Pond' },
     animal: { ko: '토끼', en: 'rabbit' },
     emoji: '🐰',
-    img: 's1.jpg',
-    icon: 'icon_rabbit.png',
+    img: '8-s1.jpg',
+    icon: '7-icon_rabbit.png',
     w: 1728, h: 1152,
     targets: [
       [1505, 385, 45], [615, 452, 36], [705, 495, 35], [455, 508, 40],
