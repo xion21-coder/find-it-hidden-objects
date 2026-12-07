@@ -90,7 +90,7 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
 
 <div class="screen on" id="splash">
   <div class="logo">XiON</div><div class="play">PLAY</div>
-  <div id="buildmark">vc8 · 7/12</div>
+  <div id="buildmark">vc9 · 7/12</div>
 </div>
 
 <div class="screen" id="terms">
@@ -144,7 +144,7 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
 </div>
 
 <div id="fade"></div>
-<script src="stages.js?v=8"></script>
+<script src="stages.js?v=9"></script>
 <script>
 "use strict";
 /* ================= Find It v2 — one animal per stage ================= */
@@ -203,9 +203,9 @@ function tap(cx,cy){if(over)return;
   hud();if(found.length===stage.targets.length)win()}
  else{
   let dd=-1,dbd=1e9;(stage.decoys||[]).forEach((c,i)=>{const d=Math.hypot(c[0]-x,c[1]-y);if(d<dbd){dbd=d;dd=i}});
-  if(dd>=0&&dbd<=Math.max(stage.decoys[dd][2],30/s)){sTap();vib(20);
+  if(dd>=0&&dbd<=Math.max(stage.decoys[dd][2],30/s)){misses++;lives--;sBad();vib(80);
    const m=document.createElement('div');m.className='x';m.textContent=t('notThis');m.style.left=x+'px';m.style.top=y+'px';m.style.transform='scale('+(1/s)+')';m.style.whiteSpace='nowrap';
-   w.appendChild(m);setTimeout(()=>m.remove(),900)}
+   w.appendChild(m);setTimeout(()=>m.remove(),900);hud();if(lives<=0)lose()}
   else{misses++;lives--;sBad();vib(80);
    const m=document.createElement('div');m.className='x';m.textContent='✕';m.style.left=x+'px';m.style.top=y+'px';m.style.transform='scale('+(1/s)+')';
    w.appendChild(m);setTimeout(()=>m.remove(),700);hud();if(lives<=0)lose()}}}
