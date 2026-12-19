@@ -332,7 +332,7 @@ function buildStages(){const g=$('stgGrid');g.innerHTML='';$('stgTitle').textCon
  STAGES.forEach(st=>{const b=document.createElement('button');const lock=st.n>unlocked,sc=stars[st.n]||(cleared[st.n]?1:0);
   b.className='stg'+(lock?' lock':'')+(cleared[st.n]?' done':'');
   if(cleared[st.n])b.setAttribute('data-stars','★'.repeat(sc));
-  b.innerHTML=lock?'<span class="em">🔒</span><small>'+t('stage')+' '+st.n+'</small>':'<span class="em">'+st.emoji+'</span><b>'+st.n+'</b><small>'+st.name[lang]+'</small>';
+  b.innerHTML=lock?'<span class="em">🔒</span><small>'+t('stage')+' '+st.n+'</small>':'<img src="'+st.icon+'" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-bottom:2px"><b>'+st.n+'</b><small>'+st.animalPl[lang]+'</small>';
   b.onclick=()=>{if(lock)return;loadStage(st.n)};g.appendChild(b)})}
 /* ---------- wiring ---------- */
 $('bPlay').onclick=()=>{sTap();loadStage(Math.min(unlocked,STAGES.length))};
