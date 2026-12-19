@@ -54,8 +54,8 @@ color:#fff;font-weight:800;font-size:20px;text-shadow:0 2px 4px #000;background:
 #hud .hp{font-size:19px;letter-spacing:2px;background:#0007;padding:6px 12px;border-radius:999px}
 .hbtn{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:#0008;color:#fff;font-size:22px;display:grid;place-items:center}
 #hud .row{display:flex;gap:8px;pointer-events:auto}
-#coach{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000a;color:#fff;
-padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none;z-index:6;white-space:nowrap}
+#coach{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom) + var(--banner-h,0px));transform:translateX(-50%);background:#000a;color:#fff;
+padding:10px 18px;border-radius:14px;font-size:14px;font-weight:700;display:none;z-index:6;max-width:min(90vw,420px);width:max-content;text-align:center;line-height:1.4}
 /* msg overlay */
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000b;color:#fff;z-index:20;padding:20px}
 #msg .big{font-size:30px;font-weight:900;margin-bottom:6px}
@@ -90,7 +90,7 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
 
 <div class="screen on" id="splash">
   <div class="logo">XiON</div><div class="play">PLAY</div>
-  <div id="buildmark">vc10 · 7/12</div>
+  <div id="buildmark">vc11</div>
 </div>
 
 <div class="screen" id="terms">
@@ -107,12 +107,13 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
   <button class="gbtn" id="bPlay">시작하기</button>
   <button class="gbtn sub" id="bStages">스테이지 선택</button>
   <button class="gbtn sub" id="bSettings">설정</button>
+  <button class="gbtn sub" id="bShop" style="display:none">상점</button>
   <button class="gbtn sub" id="bMore">More games</button>
   <div class="best" id="best"></div>
 </div>
 
 <div class="screen" id="stages">
-  <h1 class="title" style="font-size:26px">스테이지 선택</h1>
+  <h1 class="title" id="stgTitle" style="font-size:26px">스테이지 선택</h1>
   <div class="grid" id="stgGrid"></div>
   <button class="gbtn sub" id="bStagesBack" style="margin-top:22px">돌아가기</button>
 </div>
@@ -122,9 +123,20 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
     <h2 id="sTitle">설정</h2>
     <div class="srow"><span id="sSound">효과음</span><button class="tgl on" id="tgSound"></button></div>
     <div class="srow"><span id="sVib">진동</span><button class="tgl on" id="tgVib"></button></div>
-    <div class="srow"><span id="sLang">언어 / Language</span><button class="tgl on" id="tgLang"></button></div>
+    <div class="srow"><span id="sLang">언어 / Language</span><button class="gbtn sub" id="tgLang" style="width:auto;margin:0;padding:7px 14px;font-size:14px;border-radius:10px">한국어</button></div>
   </div>
   <button class="gbtn sub" id="bSetBack" style="margin-top:18px">돌아가기</button>
+</div>
+
+<div class="screen" id="shop">
+  <div class="card" style="background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(86vw,420px)">
+    <h2 id="shTitle">상점</h2>
+    <div id="shHints" style="color:var(--gold);font-size:15px;font-weight:800;margin-bottom:14px"></div>
+    <button class="gbtn" id="bBuyNoAds" style="width:100%;font-size:16px">광고 제거</button>
+    <button class="gbtn sub" id="bBuyHints" style="width:100%;font-size:16px">힌트 5개 팩</button>
+    <button class="gbtn sub" id="bRestore" style="width:100%;font-size:14px;padding:11px">구매 복원</button>
+  </div>
+  <button class="gbtn sub" id="bShopBack" style="margin-top:18px">돌아가기</button>
 </div>
 
 <div id="msg">
@@ -132,6 +144,7 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
   <div class="stat" id="mst"></div>
   <button class="gbtn" id="bMsg1"></button>
   <button class="gbtn sub" id="bMsg2"></button>
+  <button class="gbtn sub" id="bMsg3" style="display:none"></button>
 </div>
 
 <div id="exit">
@@ -144,26 +157,43 @@ padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;display:none
 </div>
 
 <div id="fade"></div>
-<script src="stages.js?v=10"></script>
+<script src="stages.js?v=11"></script>
 <script>
 "use strict";
 /* ================= Find It v2 — one animal per stage ================= */
 const $=id=>document.getElementById(id);
 const store={get:(k,d)=>{try{const v=localStorage.getItem('fi2_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('fi2_'+k,JSON.stringify(v))}catch(e){}}};
-let lang=store.get('lang',(navigator.language||'ko').startsWith('ko')?'ko':'en');
+const LANGS=['ko','en','ru'];
+const LANG_LABEL={ko:'한국어',en:'English',ru:'Русский'};
+const navLang=(navigator.language||'ko').toLowerCase();
+let lang=store.get('lang',navLang.startsWith('ko')?'ko':(navLang.startsWith('ru')?'ru':'en'));
+if(!LANGS.includes(lang))lang='en';
 const T={
- ko:{tag:'그림 속에 숨은 동물을 모두 찾아보세요',play:'시작하기',stages:'스테이지 선택',settings:'설정',terms:'이용약관 및 개인정보',
-  termsBody:'이 게임은 XiON Play가 제공합니다. 게임 진행 상황은 이 기기에만 저장되며, 개인정보를 서버로 수집하지 않습니다. 광고 및 인앱결제는 추후 업데이트에서 제공될 수 있습니다. 자세한 내용은 xionplay.com/privacy 를 참고하세요. 문의: hohenco21@gmail.com',
+ ko:{tag:'그림 속에 숨은 동물을 모두 찾아보세요',play:'시작하기',stages:'스테이지 선택',settings:'설정',shop:'상점',terms:'이용약관 및 개인정보',
+  termsBody:'이 게임은 XiON Play가 제공합니다. 게임 진행 상황은 이 기기에만 저장되며, 개인정보를 서버로 수집하지 않습니다. 광고 및 인앱결제가 포함될 수 있습니다. 자세한 내용은 xionplay.com/privacy 를 참고하세요. 문의: hohenco21@gmail.com',
   agree:'동의하고 시작',sound:'효과음',vib:'진동',lang:'언어 / Language',back:'돌아가기',exit:'게임을 종료할까요?',resume:'계속 플레이',tomenu:'메인으로',
   clear:'스테이지 클리어!',clearSub:(n,t,m,a)=>`${a} ${n}마리를 모두 찾았어요\n시간 ${t} · 실수 ${m}회`,next:'다음 스테이지',retry:'다시 하기',lose:'하트를 모두 잃었어요',
-  coach:(a)=>`손가락으로 그림을 움직이고, 두 손가락으로 확대해서 ${a}를 찾아 탭하세요`,lock:'이전 스테이지를 클리어하면 열려요',stage:'스테이지',best:(n)=>`클리어한 스테이지: ${n}개`,notThis:'이 동물이 아니에요'},
- en:{tag:'Find every animal hiding in the picture',play:'Play',stages:'Stages',settings:'Settings',terms:'Terms & Privacy',
-  termsBody:'This game is provided by XiON Play. Progress is stored only on this device; no personal data is sent to a server. Ads and in-app purchases may be added in a future update. See xionplay.com/privacy for details. Contact: hohenco21@gmail.com',
+  revive:'광고 보고 계속 (+2❤)',buyNoAds:'광고 제거',ownedNoAds:'광고 제거 완료 ✓',buyHints:'힌트 5개 팩',restore:'구매 복원',
+  hintsLeft:(n)=>`보유 힌트: ${n}개`,freeHintUsed:'무료 힌트를 썼어요! 보유 힌트나 광고로 이어서 확인하세요',noAdReady:'광고를 불러오는 중이에요. 잠시 후 다시 눌러 주세요',
+  coach:(a)=>`손가락으로 그림을 움직이고, 두 손가락으로 확대해서 ${a}를 찾아 탭하세요`,lock:'이전 스테이지를 클리어하면 열려요',stage:'스테이지',best:(n)=>`클리어한 스테이지: ${n}개`,notThis:'이 동물이 아니에요',more:'다른 게임 더 보기'},
+ en:{tag:'Find every animal hiding in the picture',play:'Play',stages:'Stages',settings:'Settings',shop:'Shop',terms:'Terms & Privacy',
+  termsBody:'This game is provided by XiON Play. Progress is stored only on this device; no personal data is sent to a server. Ads and in-app purchases may be included. See xionplay.com/privacy for details. Contact: hohenco21@gmail.com',
   agree:'Agree & Start',sound:'Sound FX',vib:'Vibration',lang:'언어 / Language',back:'Back',exit:'Leave the game?',resume:'Keep Playing',tomenu:'Main Menu',
   clear:'Stage Clear!',clearSub:(n,t,m,a)=>`Found all ${n} ${a}\nTime ${t} · ${m} misses`,next:'Next Stage',retry:'Retry',lose:'Out of hearts!',
-  coach:(a)=>`Drag to move, pinch to zoom, then tap each ${a} you find`,lock:'Clear the previous stage to unlock',stage:'Stage',best:(n)=>`Stages cleared: ${n}`,notThis:'Not this animal'}
+  revive:'Watch Ad to Continue (+2❤)',buyNoAds:'Remove Ads',ownedNoAds:'Ads Removed ✓',buyHints:'5 Hints Pack',restore:'Restore Purchases',
+  hintsLeft:(n)=>`Hints: ${n}`,freeHintUsed:'Free hint used! Use saved hints or watch an ad',noAdReady:'Loading ad, please try again in a moment',
+  coach:(a)=>`Drag to move, pinch to zoom, then tap each ${a} you find`,lock:'Clear the previous stage to unlock',stage:'Stage',best:(n)=>`Stages cleared: ${n}`,notThis:'Not this animal',more:'More games'},
+ ru:{tag:'Найдите всех спрятанных на картинке животных',play:'Играть',stages:'Уровни',settings:'Настройки',shop:'Магазин',terms:'Условия и конфиденциальность',
+  termsBody:'Игра предоставлена XiON Play. Прогресс хранится только на устройстве; персональные данные на сервер не передаются. В приложении может быть реклама и покупки. Подробнее: xionplay.com/privacy · Контакт: hohenco21@gmail.com',
+  agree:'Согласиться и начать',sound:'Звук',vib:'Вибрация',lang:'Язык / Language',back:'Назад',exit:'Выйти из игры?',resume:'Продолжить',tomenu:'В меню',
+  clear:'Уровень пройден!',clearSub:(n,t,m,a)=>`Найдены все ${n} ${a}\nВремя ${t} · Ошибок ${m}`,next:'Следующий уровень',retry:'Ещё раз',lose:'Закончились сердца!',
+  revive:'Смотреть рекламу (+2❤)',buyNoAds:'Убрать рекламу',ownedNoAds:'Реклама отключена ✓',buyHints:'Набор 5 подсказок',restore:'Восстановить покупки',
+  hintsLeft:(n)=>`Подсказок: ${n}`,freeHintUsed:'Бесплатная подсказка использована! Возьмите из запаса или за рекламу',noAdReady:'Реклама загружается, попробуйте через секунду',
+  coach:(a)=>`Двигайте экран, масштабируйте двумя пальцами и нажимайте на ${a}`,lock:'Пройдите предыдущий уровень',stage:'Уровень',best:(n)=>`Пройдено уровней: ${n}`,notThis:'Не то животное',more:'Другие игры'}
 };
 const t=k=>T[lang][k];
+const N=window.FindItNative||null;
+let iapState={noAds:store.get('noAds',false),hints:store.get('hints',0),billingReady:false,noAdsPrice:'',hintsPrice:''};
 /* ---------- audio ---------- */
 let AC=null;const sndOn=()=>store.get('sound',true),vibOn=()=>store.get('vib',true);
 function beep(f,d,type,g,when=0){if(!sndOn())return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -174,7 +204,7 @@ const sFind=()=>{beep(880,.12,'sine',.15);beep(1318,.16,'sine',.13,.07)},sBad=()
 sClear=()=>{[523,659,784,1046].forEach((f,i)=>beep(f,.22,'triangle',.16,i*.12))},sTap=()=>beep(500,.05,'sine',.05);
 const vib=(ms)=>{if(vibOn()&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 /* ---------- state ---------- */
-let stage=null,found,lives,over,s=1,tx=0,ty=0,t0,misses,unlocked=store.get('unlocked',1),cleared=store.get('cleared',{});
+let stage=null,found,lives,over,s=1,tx=0,ty=0,t0,misses,freeHintLeft=1,unlocked=store.get('unlocked',1),cleared=store.get('cleared',{});
 unlocked=Math.min(Math.max(unlocked,Math.max(0,...Object.keys(cleared).map(Number))+1),STAGES.length);store.set('unlocked',unlocked);
 const v=$('view'),w=$('world');
 /* ---------- engine ---------- */
@@ -183,11 +213,11 @@ function clamp(){const m=minS();s=Math.min(Math.max(s,m),m*5);tx=Math.min(0,Math
 function hud(){$('cnt').textContent=found.length+'/'+stage.targets.length;$('hp').textContent='❤'.repeat(lives)+'♡'.repeat(3-lives)}
 function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function loadStage(n){
- stage=STAGES[n-1];found=[];lives=3;over=false;misses=0;t0=Date.now();
+ stage=STAGES[n-1];found=[];lives=3;over=false;misses=0;freeHintLeft=1;t0=Date.now();
  w.innerHTML='';document.querySelectorAll('.mk,.x').forEach(e=>e.remove());
  const img=new Image();img.src=stage.img;img.style.width=stage.w+'px';img.style.height=stage.h+'px';w.appendChild(img);
  $('hudIcon').src=stage.icon;
- $('msg').style.display='none';$('hud').style.display='flex';
+ $('msg').style.display='none';$('bMsg3').style.display='none';$('hud').style.display='flex';
  const boot=()=>{s=minS();tx=(v.clientWidth-stage.w*s)/2;ty=(v.clientHeight-stage.h*s)/2;clamp();hud()};
  img.complete?boot():img.onload=boot;
  hideAll();showCoach();
@@ -209,14 +239,19 @@ function tap(cx,cy){if(over)return;
   else{misses++;lives--;sBad();vib(80);
    const m=document.createElement('div');m.className='x';m.textContent='✕';m.style.left=x+'px';m.style.top=y+'px';m.style.transform='scale('+(1/s)+')';
    w.appendChild(m);setTimeout(()=>m.remove(),700);hud();if(lives<=0)lose()}}}
-function win(){over=true;sClear();vib([40,40,80]);confetti();
+function win(){over=true;sClear();vib([40,40,80]);confetti();if(N&&N.onStageEnd)try{N.onStageEnd()}catch(e){}
  setTimeout(()=>{cleared[stage.n]=true;unlocked=Math.max(unlocked,Math.min(stage.n+1,STAGES.length));store.set('unlocked',unlocked);store.set('cleared',cleared);
  $('mt').textContent=t('clear');$('mst').textContent=t('clearSub')(stage.targets.length,fmt(Date.now()-t0),misses,stage.animalPl[lang]);
- $('bMsg1').textContent=stage.n<STAGES.length?t('next'):t('tomenu');$('bMsg2').textContent=t('retry');
+ $('bMsg1').textContent=stage.n<STAGES.length?t('next'):t('tomenu');$('bMsg2').textContent=t('retry');$('bMsg3').style.display='none';
  $('msg').style.display='flex'},650)}
-function lose(){over=true;$('mt').textContent=t('lose');$('mst').textContent='';$('bMsg1').textContent=t('retry');$('bMsg2').textContent=t('tomenu');$('msg').style.display='flex'}
-$('bMsg1').onclick=()=>{if(!over)return;if(lives<=0)loadStage(stage.n);else if(stage.n<STAGES.length)loadStage(stage.n+1);else toMenu()};
-$('bMsg2').onclick=()=>{if(lives<=0)toMenu();else loadStage(stage.n)};
+function lose(){over=true;if(N&&N.onStageEnd)try{N.onStageEnd()}catch(e){}
+ $('mt').textContent=t('lose');$('mst').textContent='';
+ if(N&&N.requestRevive){$('bMsg1').textContent=t('revive');$('bMsg2').textContent=t('retry');$('bMsg3').textContent=t('tomenu');$('bMsg3').style.display='block'}
+ else{$('bMsg1').textContent=t('retry');$('bMsg2').textContent=t('tomenu');$('bMsg3').style.display='none'}
+ $('msg').style.display='flex'}
+$('bMsg1').onclick=()=>{if(!over)return;if(lives<=0){if(N&&N.requestRevive){try{N.requestRevive()}catch(e){}}else loadStage(stage.n)}else if(stage.n<STAGES.length)loadStage(stage.n+1);else toMenu()};
+$('bMsg2').onclick=()=>{if(!over)return;if(lives<=0){if(N&&N.requestRevive)loadStage(stage.n);else toMenu()}else loadStage(stage.n)};
+$('bMsg3').onclick=()=>{if(!over)return;toMenu()};
 /* ---------- pointer/pan/zoom ---------- */
 const P=new Map();let last=null,moved=0,sx,sy;
 v.addEventListener('pointerdown',e=>{v.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){moved=0;sx=e.clientX;sy=e.clientY}else moved=99;last=null});
@@ -230,22 +265,33 @@ v.addEventListener('wheel',e=>{e.preventDefault();const r=v.getBoundingClientRec
  s*=e.deltaY<0?1.15:1/1.15;clamp();tx=e.clientX-r.left-wx*s;ty=e.clientY-r.top-wy*s;clamp()},{passive:false});
 addEventListener('resize',()=>stage&&clamp());
 /* ---------- hint ---------- */
-$('bHint').onclick=e=>{e.stopPropagation();if(over||!stage)return;const left=stage.targets.map((c,i)=>i).filter(i=>!found.includes(i));
+function revealHint(){if(over||!stage)return;const left=stage.targets.map((c,i)=>i).filter(i=>!found.includes(i));
  if(!left.length)return;const i=left[Math.floor(Math.random()*left.length)],c=stage.targets[i];
  const m=document.createElement('div');m.className='mk hint';const rr=c[2]*1.5;
  m.style.left=(c[0]-rr)+'px';m.style.top=(c[1]-rr)+'px';m.style.width=m.style.height=rr*2+'px';w.appendChild(m);
- setTimeout(()=>m.remove(),2100);sTap()};
+ setTimeout(()=>m.remove(),2100);sTap()}
+function toastCoach(msg){const c=$('coach');c.textContent=msg;c.style.display='block';clearTimeout(c._t);c._t=setTimeout(()=>{c.style.display='none'},3200)}
+$('bHint').onclick=e=>{e.stopPropagation();if(over||!stage)return;
+ if(!N){revealHint();return}
+ if(freeHintLeft>0){freeHintLeft--;revealHint();return}
+ if(iapState.hints>0){iapState.hints--;store.set('hints',iapState.hints);if(N.useHint)try{N.useHint()}catch(ex){}revealHint();return}
+ if(N.requestHintAd)try{N.requestHintAd()}catch(ex){}};
 /* ---------- coach ---------- */
 function showCoach(){const c=$('coach');if(store.get('coachSeen',false)&&stage.n>1)return;c.textContent=t('coach')(stage.animal[lang]);c.style.display='block';
- setTimeout(()=>{c.style.display='none';store.set('coachSeen',true)},5200)}
+ clearTimeout(c._t);c._t=setTimeout(()=>{c.style.display='none';store.set('coachSeen',true)},5200)}
 /* ---------- screens ---------- */
-const SCREENS=['splash','terms','start','stages','settings'];
+const SCREENS=['splash','terms','start','stages','settings','shop'];
 function hideAll(){SCREENS.forEach(id=>$(id).classList.remove('on'));$('exit').style.display='none'}
 function show(id){SCREENS.forEach(x=>$(x).classList.toggle('on',x===id));if(id!=='splash')$('hud').style.display='none'}
 function toMenu(){$('msg').style.display='none';$('hud').style.display='none';$('exit').style.display='none';refreshStart();show('start')}
-function refreshStart(){$('tagline').textContent=t('tag');$('bPlay').textContent=t('play');$('bStages').textContent=t('stages');$('bSettings').textContent=t('settings');
+function refreshStart(){$('tagline').textContent=t('tag');$('bPlay').textContent=t('play');$('bStages').textContent=t('stages');$('bSettings').textContent=t('settings');$('bMore').textContent=t('more');
+ $('bShop').textContent=t('shop');$('bShop').style.display=(N&&iapState.billingReady)?'block':'none';
  const n=Object.keys(cleared).length;$('best').textContent=n?t('best')(n):''}
-function buildStages(){const g=$('stgGrid');g.innerHTML='';
+function syncShop(){$('shTitle').textContent=t('shop');$('shHints').textContent=t('hintsLeft')(iapState.hints);
+ $('bBuyNoAds').textContent=iapState.noAds?t('ownedNoAds'):(t('buyNoAds')+(iapState.noAdsPrice?' · '+iapState.noAdsPrice:''));
+ $('bBuyNoAds').disabled=!!iapState.noAds;$('bBuyHints').textContent=t('buyHints')+(iapState.hintsPrice?' · '+iapState.hintsPrice:'');
+ $('bRestore').textContent=t('restore');$('bShopBack').textContent=t('back')}
+function buildStages(){const g=$('stgGrid');g.innerHTML='';$('stgTitle').textContent=t('stages');
  STAGES.forEach(st=>{const b=document.createElement('button');const lock=st.n>unlocked;
   b.className='stg'+(lock?' lock':'')+(cleared[st.n]?' done':'');
   b.innerHTML=lock?'<span class="em">🔒</span><small>'+t('stage')+' '+st.n+'</small>':'<span class="em">'+st.emoji+'</span><b>'+st.n+'</b><small>'+st.name[lang]+'</small>';
@@ -256,19 +302,38 @@ $('bStages').onclick=()=>{sTap();buildStages();show('stages')};
 $('bStagesBack').onclick=()=>{sTap();toMenu()};
 $('bSettings').onclick=()=>{sTap();syncSettings();show('settings')};
 $('bSetBack').onclick=()=>{sTap();toMenu()};
+$('bShop').onclick=()=>{sTap();syncShop();show('shop')};
+$('bShopBack').onclick=()=>{sTap();toMenu()};
+$('bBuyNoAds').onclick=()=>{if(N&&N.buyNoAds)try{N.buyNoAds()}catch(e){}};
+$('bBuyHints').onclick=()=>{if(N&&N.buyHintPack)try{N.buyHintPack()}catch(e){}};
+$('bRestore').onclick=()=>{if(N&&N.restorePurchases)try{N.restorePurchases()}catch(e){}};
 $('bMore').onclick=()=>{location.href='https://play.google.com/store/apps/dev?id=6993988164178653206'};
 $('bExit').onclick=e=>{e.stopPropagation();$('exit').style.display='flex'};
 $('bResume').onclick=()=>{$('exit').style.display='none'};
 $('bToMenu').onclick=()=>toMenu();
-function syncSettings(){$('sTitle').textContent=t('settings');$('sSound').textContent=t('sound');$('sVib').textContent=t('vib');
- $('tgSound').classList.toggle('on',sndOn());$('tgVib').classList.toggle('on',vibOn());$('tgLang').classList.toggle('on',lang==='ko')}
+function syncSettings(){$('sTitle').textContent=t('settings');$('sSound').textContent=t('sound');$('sVib').textContent=t('vib');$('sLang').textContent=t('lang');
+ $('tgSound').classList.toggle('on',sndOn());$('tgVib').classList.toggle('on',vibOn());$('tgLang').textContent=LANG_LABEL[lang]}
 $('tgSound').onclick=function(){store.set('sound',!sndOn());this.classList.toggle('on',sndOn());sTap()};
 $('tgVib').onclick=function(){store.set('vib',!vibOn());this.classList.toggle('on',vibOn());vib(30)};
-$('tgLang').onclick=function(){lang=lang==='ko'?'en':'ko';store.set('lang',lang);applyLang();syncSettings()};
+$('tgLang').onclick=function(){lang=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length];store.set('lang',lang);applyLang();syncSettings()};
 function applyLang(){document.documentElement.lang=lang;refreshStart();
  $('tTitle').textContent=t('terms');$('tBody').textContent=t('termsBody');$('bTerms').textContent=t('agree');
- $('bStagesBack').textContent=t('back');$('bSetBack').textContent=t('back');$('exitTitle').textContent=t('exit');$('bResume').textContent=t('resume');$('bToMenu').textContent=t('tomenu')}
+ $('bStagesBack').textContent=t('back');$('bSetBack').textContent=t('back');$('bShopBack').textContent=t('back');
+ $('exitTitle').textContent=t('exit');$('bResume').textContent=t('resume');$('bToMenu').textContent=t('tomenu');syncShop()}
 $('bTerms').onclick=()=>{store.set('terms',1);sTap();toMenu()};
+window.FINDIT_ON_EVENT=(ev,payload)=>{
+ if(ev==='bannerHeight'){document.documentElement.style.setProperty('--banner-h',(Number(payload)||0)+'px')}
+ else if(ev==='rewardHint'){revealHint()}
+ else if(ev==='rewardRevive'){if(over&&lives<=0){over=false;lives=2;$('msg').style.display='none';hud()}}
+ else if(ev==='adNotReady'){toastCoach(t('noAdReady'))}
+ else if(ev==='iapState'&&payload){Object.assign(iapState,payload);store.set('noAds',!!iapState.noAds);store.set('hints',iapState.hints||0);refreshStart();syncShop()}
+};
+window.__back=()=>{
+ if($('exit').style.display==='flex'){$('exit').style.display='none';return true}
+ if($('hud').style.display==='flex'&&$('msg').style.display!=='flex'){$('exit').style.display='flex';return true}
+ if($('stages').classList.contains('on')||$('settings').classList.contains('on')||$('shop').classList.contains('on')){toMenu();return true}
+ return false;
+};
 /* ---------- confetti ---------- */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
  const ps=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,r:4+Math.random()*6,
