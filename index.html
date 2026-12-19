@@ -112,7 +112,7 @@ padding:10px 18px;border-radius:14px;font-size:14px;font-weight:700;display:none
   <button class="gbtn" id="bPlay">시작하기</button>
   <button class="gbtn sub" id="bStages">스테이지 선택</button>
   <button class="gbtn sub" id="bSettings">설정</button>
-  <button class="gbtn sub" id="bShop" style="display:none">상점</button>
+  <button class="gbtn sub" id="bShop">상점</button>
   <button class="gbtn sub" id="bMore">More games</button>
   <div class="best" id="best"></div>
 </div>
@@ -137,7 +137,8 @@ padding:10px 18px;border-radius:14px;font-size:14px;font-weight:700;display:none
   <div class="card" style="background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(86vw,420px)">
     <h2 id="shTitle">상점</h2>
     <div id="shHints" style="color:var(--gold);font-size:15px;font-weight:800;margin-bottom:14px"></div>
-    <button class="gbtn" id="bBuyNoAds" style="width:100%;font-size:16px">광고 제거</button>
+    <button class="gbtn" id="bBuyNoAds" style="width:100%;font-size:16px">광고 제거 (+힌트 3개)</button>
+    <button class="gbtn sub" id="bBuyHints20" style="width:100%;font-size:16px">힌트 20개 팩 (BEST)</button>
     <button class="gbtn sub" id="bBuyHints" style="width:100%;font-size:16px">힌트 5개 팩</button>
     <button class="gbtn sub" id="bRestore" style="width:100%;font-size:14px;padding:11px">구매 복원</button>
   </div>
@@ -179,27 +180,27 @@ const T={
   termsBody:'이 게임은 XiON Play가 제공합니다. 게임 진행 상황은 이 기기에만 저장되며, 개인정보를 서버로 수집하지 않습니다. 광고 및 인앱결제가 포함될 수 있습니다. 자세한 내용은 xionplay.com/privacy 를 참고하세요. 문의: hohenco21@gmail.com',
   agree:'동의하고 시작',sound:'효과음',vib:'진동',lang:'언어 / Language',back:'돌아가기',exit:'게임을 종료할까요?',resume:'계속 플레이',tomenu:'메인으로',
   clear:'스테이지 클리어!',clearSub:(n,t,m,a)=>`${a} ${n}마리를 모두 찾았어요\n시간 ${t} · 실수 ${m}회`,next:'다음 스테이지',retry:'다시 하기',lose:'하트를 모두 잃었어요',
-  revive:'광고 보고 계속 (+2❤)',buyNoAds:'광고 제거',ownedNoAds:'광고 제거 완료 ✓',buyHints:'힌트 5개 팩',restore:'구매 복원',
+  revive:'광고 보고 계속 (+2❤)',buyNoAds:'광고 제거 (+힌트 3개)',ownedNoAds:'광고 제거 완료 ✓',buyHints:'힌트 5개 팩',buyHints20:'힌트 20개 팩 (BEST)',restore:'구매 복원',
   hintsLeft:(n)=>`보유 힌트: ${n}개`,freeHintUsed:'무료 힌트를 썼어요! 보유 힌트나 광고로 이어서 확인하세요',noAdReady:'광고를 불러오는 중이에요. 잠시 후 다시 눌러 주세요',
   coach:(a)=>`손가락으로 그림을 움직이고, 두 손가락으로 확대해서 ${a}를 찾아 탭하세요`,lock:'이전 스테이지를 클리어하면 열려요',stage:'스테이지',best:(n)=>`클리어한 스테이지: ${n}개`,notThis:'이 동물이 아니에요',more:'다른 게임 더 보기'},
  en:{tag:'Find every animal hiding in the picture',play:'Play',stages:'Stages',settings:'Settings',shop:'Shop',terms:'Terms & Privacy',
   termsBody:'This game is provided by XiON Play. Progress is stored only on this device; no personal data is sent to a server. Ads and in-app purchases may be included. See xionplay.com/privacy for details. Contact: hohenco21@gmail.com',
   agree:'Agree & Start',sound:'Sound FX',vib:'Vibration',lang:'언어 / Language',back:'Back',exit:'Leave the game?',resume:'Keep Playing',tomenu:'Main Menu',
   clear:'Stage Clear!',clearSub:(n,t,m,a)=>`Found all ${n} ${a}\nTime ${t} · ${m} misses`,next:'Next Stage',retry:'Retry',lose:'Out of hearts!',
-  revive:'Watch Ad to Continue (+2❤)',buyNoAds:'Remove Ads',ownedNoAds:'Ads Removed ✓',buyHints:'5 Hints Pack',restore:'Restore Purchases',
+  revive:'Watch Ad to Continue (+2❤)',buyNoAds:'Remove Ads (+3 Hints)',ownedNoAds:'Ads Removed ✓',buyHints:'5 Hints Pack',buyHints20:'20 Hints Pack (BEST)',restore:'Restore Purchases',
   hintsLeft:(n)=>`Hints: ${n}`,freeHintUsed:'Free hint used! Use saved hints or watch an ad',noAdReady:'Loading ad, please try again in a moment',
   coach:(a)=>`Drag to move, pinch to zoom, then tap each ${a} you find`,lock:'Clear the previous stage to unlock',stage:'Stage',best:(n)=>`Stages cleared: ${n}`,notThis:'Not this animal',more:'More games'},
  ru:{tag:'Найдите всех спрятанных на картинке животных',play:'Играть',stages:'Уровни',settings:'Настройки',shop:'Магазин',terms:'Условия и конфиденциальность',
   termsBody:'Игра предоставлена XiON Play. Прогресс хранится только на устройстве; персональные данные на сервер не передаются. В приложении может быть реклама и покупки. Подробнее: xionplay.com/privacy · Контакт: hohenco21@gmail.com',
   agree:'Согласиться и начать',sound:'Звук',vib:'Вибрация',lang:'Язык / Language',back:'Назад',exit:'Выйти из игры?',resume:'Продолжить',tomenu:'В меню',
   clear:'Уровень пройден!',clearSub:(n,t,m,a)=>`Найдены все ${n} ${a}\nВремя ${t} · Ошибок ${m}`,next:'Следующий уровень',retry:'Ещё раз',lose:'Закончились сердца!',
-  revive:'Смотреть рекламу (+2❤)',buyNoAds:'Убрать рекламу',ownedNoAds:'Реклама отключена ✓',buyHints:'Набор 5 подсказок',restore:'Восстановить покупки',
+  revive:'Смотреть рекламу (+2❤)',buyNoAds:'Убрать рекламу (+3 подсказки)',ownedNoAds:'Реклама отключена ✓',buyHints:'Набор 5 подсказок',buyHints20:'Набор 20 подсказок (ХИТ)',restore:'Восстановить покупки',
   hintsLeft:(n)=>`Подсказок: ${n}`,freeHintUsed:'Бесплатная подсказка использована! Возьмите из запаса или за рекламу',noAdReady:'Реклама загружается, попробуйте через секунду',
   coach:(a)=>`Двигайте экран, масштабируйте двумя пальцами и нажимайте на ${a}`,lock:'Пройдите предыдущий уровень',stage:'Уровень',best:(n)=>`Пройдено уровней: ${n}`,notThis:'Не то животное',more:'Другие игры'}
 };
 const t=k=>T[lang][k];
 const N=window.FindItNative||null;
-let iapState={noAds:store.get('noAds',false),hints:store.get('hints',0),billingReady:false,noAdsPrice:'',hintsPrice:''};
+let iapState={noAds:store.get('noAds',false),hints:store.get('hints',0),billingReady:false,noAdsPrice:'',hintsPrice:'',hints20Price:''};
 /* ---------- audio ---------- */
 let AC=null;const sndOn=()=>store.get('sound',true),vibOn=()=>store.get('vib',true);
 function beep(f,d,type,g,when=0){if(!sndOn())return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -322,11 +323,12 @@ function hideAll(){SCREENS.forEach(id=>$(id).classList.remove('on'));$('exit').s
 function show(id){SCREENS.forEach(x=>$(x).classList.toggle('on',x===id));if(id!=='splash')$('hud').style.display='none'}
 function toMenu(){$('msg').style.display='none';$('hud').style.display='none';$('exit').style.display='none';refreshStart();show('start')}
 function refreshStart(){$('tagline').textContent=t('tag');$('bPlay').textContent=t('play');$('bStages').textContent=t('stages');$('bSettings').textContent=t('settings');$('bMore').textContent=t('more');
- $('bShop').textContent=t('shop');$('bShop').style.display=(N&&iapState.billingReady)?'block':'none';
+ $('bShop').textContent=t('shop');$('bShop').style.display='block';
  const n=Object.keys(cleared).length;$('best').textContent=n?t('best')(n):''}
 function syncShop(){$('shTitle').textContent=t('shop');$('shHints').textContent=t('hintsLeft')(iapState.hints);
  $('bBuyNoAds').textContent=iapState.noAds?t('ownedNoAds'):(t('buyNoAds')+(iapState.noAdsPrice?' · '+iapState.noAdsPrice:''));
- $('bBuyNoAds').disabled=!!iapState.noAds;$('bBuyHints').textContent=t('buyHints')+(iapState.hintsPrice?' · '+iapState.hintsPrice:'');
+ $('bBuyNoAds').disabled=!!iapState.noAds;$('bBuyHints20').textContent=t('buyHints20')+(iapState.hints20Price?' · '+iapState.hints20Price:'');
+ $('bBuyHints').textContent=t('buyHints')+(iapState.hintsPrice?' · '+iapState.hintsPrice:'');
  $('bRestore').textContent=t('restore');$('bShopBack').textContent=t('back')}
 function buildStages(){const g=$('stgGrid');g.innerHTML='';$('stgTitle').textContent=t('stages');
  STAGES.forEach(st=>{const b=document.createElement('button');const lock=st.n>unlocked,sc=stars[st.n]||(cleared[st.n]?1:0);
@@ -343,6 +345,7 @@ $('bSetBack').onclick=()=>{sTap();toMenu()};
 $('bShop').onclick=()=>{sTap();syncShop();show('shop')};
 $('bShopBack').onclick=()=>{sTap();toMenu()};
 $('bBuyNoAds').onclick=()=>{if(N&&N.buyNoAds)try{N.buyNoAds()}catch(e){}};
+$('bBuyHints20').onclick=()=>{if(N&&N.buyHintPack20)try{N.buyHintPack20()}catch(e){}};
 $('bBuyHints').onclick=()=>{if(N&&N.buyHintPack)try{N.buyHintPack()}catch(e){}};
 $('bRestore').onclick=()=>{if(N&&N.restorePurchases)try{N.restorePurchases()}catch(e){}};
 $('bMore').onclick=()=>{location.href='https://play.google.com/store/apps/dev?id=6993988164178653206'};
