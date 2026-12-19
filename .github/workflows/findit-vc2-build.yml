@@ -1,0 +1,36 @@
+name: Find It vc2 Android Build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Install Android SDK 36 & Build Tools 35.0.0
+        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Unzip and build Debug + Release
+        run: |
+          unzip -q findit-vc2-source.zip -d android-build
+          cd android-build/gproj
+          gradle --no-daemon assembleDebug assembleRelease bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: findit-vc2-outputs
+          retention-days: 7
+          path: |
+            android-build/gproj/app/build/outputs/apk/debug/*.apk
+            android-build/gproj/app/build/outputs/apk/release/*.apk
+            android-build/gproj/app/build/outputs/bundle/release/*.aab
