@@ -42,9 +42,13 @@ jobs:
           gradle --no-daemon assembleDebug assembleRelease bundleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: findit-vc3-outputs
+          name: findit-vc3-debug-apk
+          retention-days: 7
+          path: android-build/gproj/app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: findit-vc3-release
           retention-days: 7
           path: |
-            android-build/gproj/app/build/outputs/apk/debug/*.apk
             android-build/gproj/app/build/outputs/apk/release/*.apk
             android-build/gproj/app/build/outputs/bundle/release/*.aab
