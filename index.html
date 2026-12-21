@@ -32,7 +32,9 @@ h1.title{font-size:40px;margin:0 0 6px;color:var(--gold);letter-spacing:.5px;tex
 /* start */
 #start .best{color:#ffdf70;font-size:13px;font-weight:700;margin-top:16px;background:#ffffff0d;padding:6px 14px;border-radius:999px;border:1px solid #ffffff14}
 /* stage select */
-#stages .grid{display:grid;grid-template-columns:repeat(3,minmax(88px,108px));gap:13px;margin-top:18px}
+#stages{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:28px}
+#stages .title{flex:0 0 auto;margin:6px 0 2px}
+#stages .grid{display:grid;grid-template-columns:repeat(3,minmax(88px,108px));gap:13px;margin-top:14px;flex:0 0 auto}
 .stg{aspect-ratio:1;border-radius:18px;border:2px solid #354e64;background:linear-gradient(160deg,#233a50,#152432);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 18px #0006}
 .stg:active{transform:scale(.96)}
 .stg small{font-size:11px;font-weight:700;color:#a8bfd1;margin-top:2px}
@@ -97,7 +99,7 @@ padding:10px 18px;border-radius:14px;font-size:14px;font-weight:700;display:none
 
 <div class="screen on" id="splash">
   <div class="logo">XiON</div><div class="play">PLAY</div>
-  <div id="buildmark">vc12</div>
+  <div id="buildmark">vc13</div>
 </div>
 
 <div class="screen" id="terms">
@@ -166,7 +168,7 @@ padding:10px 18px;border-radius:14px;font-size:14px;font-weight:700;display:none
 </div>
 
 <div id="fade"></div>
-<script src="stages.js?v=12"></script>
+<script src="stages.js?v=13"></script>
 <script>
 "use strict";
 /* ================= Find It v2 — one animal per stage ================= */
@@ -213,6 +215,8 @@ const sFind=(c=1)=>{const f=780+Math.min(c-1,6)*75;beep(f,.11,'sine',.15);beep(f
 sClear=()=>{[523,659,784,1046].forEach((f,i)=>beep(f,.22,'triangle',.16,i*.12))},sTap=()=>beep(500,.05,'sine',.05);
 const vib=(ms)=>{if(vibOn()&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 /* ---------- state ---------- */
+/* vc13: stage order was renumbered to 33 stages (1-5 animals, 6-8 2x2 animals, 9-33 people). Reset old progress once. */
+if(store.get('schema',1)!==2){store.set('cleared',{});store.set('stars',{});store.set('unlocked',1);store.set('schema',2)}
 let stage=null,found,lives,over,s=1,tx=0,ty=0,t0,misses,freeHintLeft=1,combo=0,lastFindAt=0,unlocked=store.get('unlocked',1),cleared=store.get('cleared',{}),stars=store.get('stars',{});
 unlocked=Math.min(Math.max(unlocked,Math.max(0,...Object.keys(cleared).map(Number))+1),STAGES.length);store.set('unlocked',unlocked);
 const v=$('view'),w=$('world');
@@ -220,6 +224,9 @@ const v=$('view'),w=$('world');
 let panRaf=0,animRaf=0;
 function stopMotion(){if(panRaf){cancelAnimationFrame(panRaf);panRaf=0}if(animRaf){cancelAnimationFrame(animRaf);animRaf=0}}
 function minS(){return Math.max(v.clientHeight/stage.h,v.clientWidth/stage.w)}
+/* 2x2 (3840x2160) tiles start slightly zoomed so all four pan directions are available right away. */
+function isTile2x2(){return !!stage&&stage.w>=3000&&stage.h>=2000}
+function startS(){return minS()*(isTile2x2()?1.12:1)}
 function clamp(){const m=minS();s=Math.min(Math.max(s,m),m*5);tx=Math.min(0,Math.max(v.clientWidth-stage.w*s,tx));ty=Math.min(0,Math.max(v.clientHeight-stage.h*s,ty));w.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${s})`}
 function hud(){$('cnt').textContent=found.length+'/'+stage.targets.length;$('hp').textContent='❤'.repeat(lives)+'♡'.repeat(3-lives)}
 function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -229,7 +236,7 @@ function loadStage(n){
  const img=new Image();img.src=stage.img;img.style.width=stage.w+'px';img.style.height=stage.h+'px';w.appendChild(img);
  $('hudIcon').src=stage.icon;
  $('msg').style.display='none';$('mStars').style.display='none';$('bMsg3').style.display='none';$('hud').style.display='flex';
- const boot=()=>{s=minS();tx=(v.clientWidth-stage.w*s)/2;ty=(v.clientHeight-stage.h*s)/2;clamp();hud()};
+ const boot=()=>{s=startS();tx=(v.clientWidth-stage.w*s)/2;ty=(v.clientHeight-stage.h*s)/2;clamp();hud()};
  img.complete?boot():img.onload=boot;
  hideAll();showCoach();
 }
@@ -286,8 +293,10 @@ v.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get
  else if(P.size===2){moved=999;vx=0;vy=0;gestureBlockUntil=Date.now()+260;const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
   if(last){const ns=s*d/last.d,wx=(last.mx-tx)/s,wy=(last.my-ty)/s;s=ns;clamp();tx=mx-wx*s;ty=my-wy*s;clamp()}last={d,mx,my}}});
 function startInertia(){if(Math.hypot(vx,vy)<0.6||Date.now()-lastMoveAt>90)return;
- const step=()=>{vx*=.92;vy*=.92;if(Math.hypot(vx,vy)<0.25){panRaf=0;return}
-  tx+=vx;ty+=vy;clamp();panRaf=requestAnimationFrame(step)};
+ let prev=performance.now();
+ const step=now=>{const dt=Math.min(48,Math.max(4,now-prev));prev=now;const f=dt/16.6667,dec=Math.pow(.92,f);
+  vx*=dec;vy*=dec;if(Math.hypot(vx,vy)<0.25){panRaf=0;return}
+  tx+=vx*f;ty+=vy*f;clamp();panRaf=requestAnimationFrame(step)};
  panRaf=requestAnimationFrame(step)}
 function up(e){const was=P.size;P.delete(e.pointerId);
  if(e.type==='pointerup'&&was===1){if(moved<6&&Date.now()>gestureBlockUntil)tap(e.clientX,e.clientY);else if(moved>=6)startInertia()}
