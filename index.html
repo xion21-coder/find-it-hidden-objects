@@ -63,7 +63,7 @@ color:#fff;font-weight:800;font-size:20px;text-shadow:0 2px 4px #000;background:
 #hud .hp{font-size:19px;letter-spacing:2px;background:#0e1a26c8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #ffffff24;padding:6px 12px;border-radius:999px;box-shadow:0 4px 12px #0005}
 .hbtn{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff24;background:#0e1a26c8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:21px;display:grid;place-items:center;box-shadow:0 4px 12px #0005}
 #hud .row{display:flex;gap:8px;pointer-events:auto}
-#coach{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom) + var(--banner-h,0px));transform:translateX(-50%);background:#000a;color:#fff;
+#coach{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom) + var(--banner-h,0px));transform:translateX(-50%);background:#000a;color:#fff;pointer-events:none;
 padding:10px 18px;border-radius:14px;font-size:14px;font-weight:700;display:none;z-index:6;max-width:min(90vw,420px);width:max-content;text-align:center;line-height:1.4}
 /* msg overlay */
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000b;color:#fff;z-index:20;padding:20px}
@@ -99,7 +99,7 @@ padding:10px 18px;border-radius:14px;font-size:14px;font-weight:700;display:none
 
 <div class="screen on" id="splash">
   <div class="logo">XiON</div><div class="play">PLAY</div>
-  <div id="buildmark">vc13</div>
+  <div id="buildmark">vc14</div>
 </div>
 
 <div class="screen" id="terms">
@@ -168,7 +168,7 @@ padding:10px 18px;border-radius:14px;font-size:14px;font-weight:700;display:none
 </div>
 
 <div id="fade"></div>
-<script src="stages.js?v=13"></script>
+<script src="stages.js?v=14"></script>
 <script>
 "use strict";
 /* ================= Find It v2 — one animal per stage ================= */
@@ -248,21 +248,23 @@ function burst(x,y){
   sp.style.transform='scale('+(1/s)+')';w.appendChild(sp);setTimeout(()=>sp.remove(),580)}
 }
 function tap(cx,cy){if(over)return;
- const r=v.getBoundingClientRect(),x=(cx-r.left-tx)/s,y=(cy-r.top-ty)/s;
- let b=-1,bd=1e9;
- stage.targets.forEach((c,i)=>{if(found.includes(i))return;const d=Math.hypot(c[0]-x,c[1]-y);if(d<bd){bd=d;b=i}});
- const tol=Math.max(stage.targets[b]?stage.targets[b][2]:0,30/s);
- if(b>=0&&bd<=tol){found.push(b);const now=Date.now();combo=(now-lastFindAt<=4500)?combo+1:1;lastFindAt=now;
+ const r=v.getBoundingClientRect(),x=(cx-r.left-tx)/s,y=(cy-r.top-ty)/s,hitMin=30/s;
+ /* vc14: a tap counts if it lands inside ANY target's own circle (r covers the whole animal);
+    the old rule picked only the single nearest center first, so a tap on a wide animal's head/ear
+    (inside its circle but nearer to a different target's center) or outside the small r=38 was a miss. */
+ let b=-1,bs=1e9;
+ stage.targets.forEach((c,i)=>{if(found.includes(i))return;const rr=Math.max(c[2],hitMin),d=Math.hypot(c[0]-x,c[1]-y);if(d<=rr&&d/rr<bs){bs=d/rr;b=i}});
+ if(b>=0){found.push(b);const now=Date.now();combo=(now-lastFindAt<=4500)?combo+1:1;lastFindAt=now;
   sFind(combo);vib(30);
-  const m=document.createElement('div');m.className='mk';const c=stage.targets[b],rr=c[2]*1.15;
+  const m=document.createElement('div');m.className='mk';const c=stage.targets[b],rr=c[2]*1.1;
   m.style.left=(c[0]-rr)+'px';m.style.top=(c[1]-rr)+'px';m.style.width=m.style.height=rr*2+'px';w.appendChild(m);
   burst(c[0],c[1]);
   if(combo>=2){const cb=document.createElement('div');cb.className='combo';cb.textContent='COMBO x'+combo+'!';
    cb.style.left=c[0]+'px';cb.style.top=(c[1]-rr-10)+'px';cb.style.fontSize=(22/s)+'px';w.appendChild(cb);setTimeout(()=>cb.remove(),860)}
   hud();if(found.length===stage.targets.length)win()}
  else{combo=0;
-  let dd=-1,dbd=1e9;(stage.decoys||[]).forEach((c,i)=>{const d=Math.hypot(c[0]-x,c[1]-y);if(d<dbd){dbd=d;dd=i}});
-  if(dd>=0&&dbd<=Math.max(stage.decoys[dd][2],30/s)){misses++;lives--;sBad();vib(80);
+  let dd=-1,ds=1e9;(stage.decoys||[]).forEach((c,i)=>{const rr=Math.max(c[2],hitMin),d=Math.hypot(c[0]-x,c[1]-y);if(d<=rr&&d/rr<ds){ds=d/rr;dd=i}});
+  if(dd>=0){misses++;lives--;sBad();vib(80);
    const m=document.createElement('div');m.className='x';m.textContent=t('notThis');m.style.left=x+'px';m.style.top=y+'px';m.style.transform='scale('+(1/s)+')';m.style.whiteSpace='nowrap';
    w.appendChild(m);setTimeout(()=>m.remove(),900);hud();if(lives<=0)lose()}
   else{misses++;lives--;sBad();vib(80);
@@ -316,7 +318,7 @@ function panTo(wx,wy,targetS){stopMotion();const m=minS(),s0=s,x0=tx,y0=ty;
 function revealHint(){if(over||!stage)return;const left=stage.targets.map((c,i)=>i).filter(i=>!found.includes(i));
  if(!left.length)return;const i=left[Math.floor(Math.random()*left.length)],c=stage.targets[i];
  panTo(c[0],c[1],Math.max(s,minS()*1.45));
- const m=document.createElement('div');m.className='mk hint';const rr=c[2]*1.5;
+ const m=document.createElement('div');m.className='mk hint';const rr=c[2]*1.25;
  m.style.left=(c[0]-rr)+'px';m.style.top=(c[1]-rr)+'px';m.style.width=m.style.height=rr*2+'px';w.appendChild(m);
  setTimeout(()=>m.remove(),2800);sTap()}
 function toastCoach(msg){const c=$('coach');c.textContent=msg;c.style.display='block';clearTimeout(c._t);c._t=setTimeout(()=>{c.style.display='none'},3200)}
